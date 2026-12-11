@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource database {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Incident {
+  id               String   @id @default(uuid()) @database.Uuid
+  messageId        String   @unique @map("message_id")
+  senderPhone      String   @map("sender_phone")
+  customerName     String   @map("customer_name")
+  messageText      String   @map("message_text") @database.Text
+  receivedAt       DateTime @map("received_at") @database.Timestamptz
+  category         String   @default("General Inquiry")
+  sentiment        String   @default("Neutral")
+  urgency          String   @default("Medium")
+  urgencyRank      Int      @default(2) @map("urgency_rank")
+  summary          String   @default("") @database.Text
+  isManualOverride Boolean  @default(false) @map("is_manual_override")
+  notionStatus     String   @default("PENDING") @map("notion_status")
+  notionAttempts   Int      @default(0) @map("notion_attempts")
+  notionError      String?  @map("notion_error") @database.Text
+  whatsappStatus   String   @default("PENDING") @map("whatsapp_status")
+  whatsappAttempts Int      @default(0) @map("whatsapp_attempts")
+  whatsappError    String?  @map("whatsapp_error") @database.Text
+  createdAt        DateTime @default(now()) @map("created_at") @database.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @database.Timestamptz
+
+  @@index([urgencyRank(sort: Desc), receivedAt(sort: Desc)])
+  @@index([urgency])
+  @@map("incidents")
+}
