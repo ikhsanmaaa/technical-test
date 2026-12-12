@@ -286,9 +286,7 @@ export class AiTriageService {
       sentiment = 'Negative';
     }
 
-    const summary = this.trimSummaryToTwoSentences(
-      `Customer submitted a ${category.toLowerCase()} report with ${urgency.toLowerCase()} urgency. ${this.buildFallbackSummary(messageText)}`,
-    );
+    const summary = this.buildMockActionableSummary(category, urgency);
 
     return {
       category,
@@ -296,5 +294,28 @@ export class AiTriageService {
       urgency,
       summary,
     };
+  }
+
+  private buildMockActionableSummary(
+    category: IncidentCategory,
+    urgency: IncidentUrgency,
+  ): string {
+    if (category === 'Bug/Technical Issue') {
+      return urgency === 'Critical' || urgency === 'High'
+        ? 'Escalate technical issue to engineering immediately and verify the affected customer flow.'
+        : 'Reproduce the reported technical issue and schedule a fix in the next triage cycle.';
+    }
+
+    if (category === 'Billing') {
+      return urgency === 'Critical' || urgency === 'High'
+        ? 'Verify payment transaction logs immediately and process a refund or billing adjustment.'
+        : 'Review billing inquiry and follow up with customer invoice details.';
+    }
+
+    if (category === 'Feature Request') {
+      return 'Log customer feature suggestion for product roadmap evaluation.';
+    }
+
+    return 'Respond to customer inquiry with standard support guidance.';
   }
 }

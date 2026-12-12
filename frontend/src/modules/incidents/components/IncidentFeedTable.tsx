@@ -8,10 +8,10 @@ import { IncidentInspectorPanel } from './IncidentInspectorPanel';
 type IncidentFeedTableProps = IncidentFeedState;
 
 const URGENCY_ACCENT_BAR: Record<IncidentUrgency, string> = {
-  Critical: 'bg-[#ef4444]',
-  High: 'bg-[#f97316]',
-  Medium: 'bg-[#eab308]',
-  Low: 'bg-[#475569]',
+  Critical: 'bg-[#dc2626]',
+  High: 'bg-[#ea580c]',
+  Medium: 'bg-[#ca8a04]',
+  Low: 'bg-[#a8a29e]',
 };
 
 function formatCompactTimestamp(isoTimestamp: string): string {
@@ -74,7 +74,7 @@ export function IncidentFeedTable({
     ) ?? incidents[0] ?? null;
 
   return (
-    <section aria-label="Incident dispatch workbench" className="flex flex-col gap-4">
+    <section aria-label="Incident feed" className="flex flex-col gap-4">
       <IncidentFiltersToolbar
         selectedUrgency={selectedUrgency}
         selectedSort={selectedSort}
@@ -89,8 +89,8 @@ export function IncidentFeedTable({
           aria-live="polite"
           className={`animate-banner-enter flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm ${
             actionFeedback.tone === 'error'
-              ? 'border-[#7f1d1d] bg-[#2a1215] text-[#fca5a5]'
-              : 'border-[#166534] bg-[#0f261a] text-[#86efac]'
+              ? 'border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]'
+              : 'border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]'
           }`}
         >
           <span>{actionFeedback.message}</span>
@@ -107,44 +107,42 @@ export function IncidentFeedTable({
       {isLoading && incidents.length === 0 ? (
         <div
           aria-busy="true"
-          className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
-          <div className="flex flex-col gap-3 rounded-xl border border-[#222c3c] bg-[#141922] p-4 lg:col-span-5">
-            <div className="animate-skeleton-shimmer h-20 rounded-lg" />
-            <div className="animate-skeleton-shimmer h-20 rounded-lg" />
-            <div className="animate-skeleton-shimmer h-20 rounded-lg" />
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <div className="animate-skeleton-shimmer h-20 rounded-xl" />
+            <div className="animate-skeleton-shimmer h-20 rounded-xl" />
+            <div className="animate-skeleton-shimmer h-20 rounded-xl" />
           </div>
-          <div className="rounded-xl border border-[#222c3c] bg-[#141922] p-5 lg:col-span-7">
-            <div className="animate-skeleton-shimmer h-64 rounded-lg" />
-          </div>
+          <div className="animate-skeleton-shimmer h-80 rounded-xl lg:col-span-7" />
         </div>
       ) : errorMessage && incidents.length === 0 ? (
         <div
           role="alert"
-          className="animate-banner-enter flex flex-col gap-3 rounded-xl border border-[#7f1d1d] bg-[#2a1215] p-6 sm:flex-row sm:items-center sm:justify-between"
+          className="animate-banner-enter flex flex-col gap-3 rounded-xl border border-[#fecaca] bg-[#fef2f2] p-6 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <h2 className="text-sm font-semibold text-[#fca5a5]">
+            <h2 className="text-sm font-semibold text-[#b91c1c]">
               Could not load incidents
             </h2>
-            <p className="mt-1 text-sm text-[#fecaca]">{errorMessage}</p>
+            <p className="mt-1 text-sm text-[#991b1b]">{errorMessage}</p>
           </div>
           <button
             type="button"
             onClick={reloadIncidents}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#f87171] bg-[#141922] px-4 py-2 text-sm font-medium text-[#fca5a5] transition-colors hover:bg-[#3b151a]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#b91c1c] bg-white px-4 py-2 text-sm font-medium text-[#b91c1c] transition-colors hover:bg-[#fee2e2]"
           >
             Retry Feed
           </button>
         </div>
       ) : incidents.length === 0 ? (
-        <div className="rounded-xl border border-[#222c3c] bg-[#141922] p-8 text-center">
-          <h2 className="text-base font-semibold text-[#f8fafc]">
+        <div className="rounded-xl border border-[#e5e0d5] bg-white p-8 text-center shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
+          <h2 className="text-base font-semibold text-[#1c1917]">
             {selectedUrgency === 'All'
               ? 'No incidents recorded yet'
               : `No ${selectedUrgency} urgency incidents found`}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#94a3b8]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#57534e]">
             {selectedUrgency === 'All'
               ? 'Incoming customer messages sent to POST /api/webhooks/incoming-message will appear here after triage.'
               : 'There are currently no incidents matching this urgency level. Reset the filter to view all incidents.'}
@@ -153,20 +151,20 @@ export function IncidentFeedTable({
             <button
               type="button"
               onClick={() => setSelectedUrgency('All')}
-              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#f59e0b] px-4 py-2 text-sm font-semibold text-[#0c0f14] transition-colors hover:bg-[#fbbf24]"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0f5c5c] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0b4646]"
             >
               Show All Urgencies
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-          {/* Master Queue Stream */}
-          <div className="flex flex-col gap-2 lg:col-span-5">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          {/* Scannable Incident List */}
+          <div className="flex flex-col gap-2.5 lg:col-span-5">
             {incidents.map((incidentRecord, rowIndex) => {
               const isSelected = activeIncidentRecord?.id === incidentRecord.id;
               const hasFailure = hasFailedSync(incidentRecord);
-              const animationDelayMilliseconds = Math.min(rowIndex * 45, 320);
+              const animationDelayMilliseconds = Math.min(rowIndex * 40, 280);
 
               return (
                 <button
@@ -175,13 +173,12 @@ export function IncidentFeedTable({
                   aria-pressed={isSelected}
                   onClick={() => setSelectedIncidentIdentifier(incidentRecord.id)}
                   style={{ animationDelay: `${animationDelayMilliseconds}ms` }}
-                  className={`animate-incident-row group relative flex w-full flex-col gap-2 overflow-hidden rounded-xl border p-4 pl-5 text-left transition-all duration-150 ${
+                  className={`animate-incident-row relative flex w-full flex-col gap-2 overflow-hidden rounded-xl border p-4 pl-5 text-left transition-all duration-150 ${
                     isSelected
-                      ? 'border-[#f59e0b] bg-[#1a2232]'
-                      : 'border-[#222c3c] bg-[#141922] hover:border-[#3b4a63] hover:bg-[#18202e]'
+                      ? 'border-[#0f5c5c] bg-[#f2f9f8] shadow-[0_2px_8px_rgba(15,92,92,0.08)]'
+                      : 'border-[#e5e0d5] bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] hover:border-[#c7c0b2] hover:bg-[#faf8f4]'
                   }`}
                 >
-                  {/* Functional Urgency Indicator Bar */}
                   <span
                     className={`absolute inset-y-0 left-0 w-1 ${URGENCY_ACCENT_BAR[incidentRecord.urgency]}`}
                     aria-hidden="true"
@@ -189,40 +186,36 @@ export function IncidentFeedTable({
 
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#f8fafc]">
+                      <p className="truncate text-sm font-semibold text-[#1c1917]">
                         {incidentRecord.customer_name}
                       </p>
-                      <p className="font-mono-tabular text-[11px] text-[#64748b]">
+                      <p className="font-mono-tabular text-xs text-[#78716c]">
                         {formatCompactTimestamp(incidentRecord.received_at)}
                       </p>
                     </div>
                     <UrgencyBadge urgency={incidentRecord.urgency} />
                   </div>
 
-                  <p className="line-clamp-2 text-xs leading-relaxed text-[#cbd5e1]">
-                    {incidentRecord.summary}
-                  </p>
-
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="rounded-md border border-[#263042] bg-[#0c0f14] px-2 py-0.5 text-[11px] font-medium text-[#94a3b8]">
+                    <span className="rounded-md border border-[#e5e0d5] bg-[#f6f4ef] px-2 py-0.5 text-xs font-medium text-[#44403c]">
                       {incidentRecord.category}
                       {incidentRecord.is_manual_override ? ' (Manual)' : ''}
                     </span>
 
-                    <div className="flex items-center gap-2 text-[11px]">
+                    <div className="text-xs">
                       {hasFailure ? (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#fca5a5]">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#b91c1c]">
                           <span
-                            className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#f87171]"
+                            className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#dc2626]"
                             aria-hidden="true"
                           />
                           Sync Failed
                         </span>
                       ) : incidentRecord.notion_status === 'SUCCESS' ||
                         incidentRecord.whatsapp_status === 'SUCCESS' ? (
-                        <span className="font-medium text-[#86efac]">Synced</span>
+                        <span className="font-medium text-[#15803d]">Synced</span>
                       ) : (
-                        <span className="text-[#64748b]">Skipped</span>
+                        <span className="text-[#78716c]">Skipped</span>
                       )}
                     </div>
                   </div>
@@ -231,7 +224,7 @@ export function IncidentFeedTable({
             })}
           </div>
 
-          {/* Detail Inspector Panel */}
+          {/* Selected Incident Detail */}
           {activeIncidentRecord && (
             <div className="lg:sticky lg:top-20 lg:col-span-7">
               <IncidentInspectorPanel

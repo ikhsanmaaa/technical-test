@@ -2,7 +2,6 @@ import {
   ALLOWED_INCIDENT_CATEGORIES,
   type IncidentCategory,
   type IncidentRecord,
-  type SyncStatus,
 } from '../../../shared/types/incident.types';
 import {
   SentimentBadge,
@@ -32,19 +31,6 @@ function formatInspectorTimestamp(isoTimestamp: string): string {
   }).format(parsedDate);
 }
 
-function getPipelineStrokeColor(status: SyncStatus, isRetrying: boolean): string {
-  if (isRetrying) {
-    return '#f59e0b';
-  }
-  if (status === 'SUCCESS') {
-    return '#34d399';
-  }
-  if (status === 'FAILED') {
-    return '#f87171';
-  }
-  return '#334155';
-}
-
 export function IncidentInspectorPanel({
   incidentRecord,
   isUpdatingCategory,
@@ -56,33 +42,24 @@ export function IncidentInspectorPanel({
     incidentRecord.notion_status === 'FAILED' ||
     incidentRecord.whatsapp_status === 'FAILED';
 
-  const notionStrokeColor = getPipelineStrokeColor(
-    incidentRecord.notion_status,
-    isRetryingSync && incidentRecord.notion_status === 'FAILED',
-  );
-  const whatsappStrokeColor = getPipelineStrokeColor(
-    incidentRecord.whatsapp_status,
-    isRetryingSync && incidentRecord.whatsapp_status === 'FAILED',
-  );
-
   return (
     <article
       key={incidentRecord.id}
-      aria-label={`Incident inspector for ${incidentRecord.customer_name}`}
-      className="animate-inspector-reveal flex flex-col gap-5 rounded-xl border border-[#222c3c] bg-[#141922] p-5"
+      aria-label={`Incident details for ${incidentRecord.customer_name}`}
+      className="animate-inspector-reveal flex flex-col gap-5 rounded-xl border border-[#e5e0d5] bg-white p-6 shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
     >
-      {/* Inspector Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1f293a] pb-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ece8df] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-semibold text-[#f8fafc]">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h3 className="text-lg font-semibold text-[#1c1917]">
               {incidentRecord.customer_name}
             </h3>
-            <span className="font-mono-tabular text-xs text-[#94a3b8]">
+            <span className="font-mono-tabular text-xs text-[#57534e]">
               {incidentRecord.sender_phone}
             </span>
           </div>
-          <p className="font-mono-tabular mt-1 text-xs text-[#64748b]">
+          <p className="font-mono-tabular mt-1 text-xs text-[#78716c]">
             {incidentRecord.message_id} | {formatInspectorTimestamp(incidentRecord.received_at)}
           </p>
         </div>
@@ -92,39 +69,37 @@ export function IncidentInspectorPanel({
         </div>
       </div>
 
-      {/* AI Triage Summary & Original Quote */}
+      {/* Summary & Customer Message */}
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-xs font-medium text-[#94a3b8]">
-            Actionable Triage Summary
-          </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#f1f5f9]">
+          <p className="text-xs font-medium text-[#78716c]">Summary</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#1c1917]">
             {incidentRecord.summary}
           </p>
         </div>
 
-        <blockquote className="rounded-lg border border-[#1f293a] bg-[#0c0f14] px-4 py-3 text-xs leading-relaxed text-[#cbd5e1]">
-          <span className="block text-[11px] font-medium text-[#64748b]">
-            Customer message
+        <blockquote className="rounded-lg border border-[#e5e0d5] bg-[#f6f4ef] px-4 py-3 text-sm leading-relaxed text-[#292524]">
+          <span className="block text-xs font-medium text-[#78716c]">
+            Original message
           </span>
           <span className="mt-1 block">&ldquo;{incidentRecord.message_text}&rdquo;</span>
         </blockquote>
       </div>
 
-      {/* One-Click Category Override */}
-      <div className="flex flex-col gap-2.5 border-t border-[#1f293a] pt-4">
+      {/* Category Override */}
+      <div className="flex flex-col gap-2.5 border-t border-[#ece8df] pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[#94a3b8]">
-            Category Classification
+          <span className="text-xs font-medium text-[#78716c]">
+            Category Override
           </span>
           <div className="flex items-center gap-2">
             {incidentRecord.is_manual_override && (
-              <span className="inline-flex items-center rounded-md border border-[#78350f] bg-[#271f0e] px-2 py-0.5 text-xs font-medium text-[#fcd34d]">
-                Manual Override
+              <span className="inline-flex items-center rounded-md border border-[#99c9c4] bg-[#ebf5f4] px-2 py-0.5 text-xs font-medium text-[#0f5c5c]">
+                Manual
               </span>
             )}
             {isUpdatingCategory && (
-              <span className="font-mono-tabular text-xs text-[#f59e0b]">
+              <span className="font-mono-tabular text-xs text-[#0f5c5c]">
                 Saving...
               </span>
             )}
@@ -147,10 +122,10 @@ export function IncidentInspectorPanel({
                 onClick={() => {
                   void onOverrideCategory(incidentRecord.id, categoryOption);
                 }}
-                className={`min-h-[44px] rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
+                className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-left text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
                   isCurrentCategory
-                    ? 'border-[#f59e0b] bg-[#271f0e] text-[#fde68a]'
-                    : 'border-[#263042] bg-[#0c0f14] text-[#cbd5e1] hover:border-[#475569] hover:bg-[#1b2230] disabled:opacity-60'
+                    ? 'border-[#0f5c5c] bg-[#ebf5f4] text-[#0f5c5c]'
+                    : 'border-[#e5e0d5] bg-white text-[#44403c] hover:border-[#a8a29e] hover:bg-[#faf8f4] disabled:opacity-60'
                 }`}
               >
                 {categoryOption}
@@ -160,11 +135,11 @@ export function IncidentInspectorPanel({
         </div>
       </div>
 
-      {/* Animated Sync Pipeline Visualizer */}
-      <div className="flex flex-col gap-3 border-t border-[#1f293a] pt-4">
+      {/* External Sync Status */}
+      <div className="flex flex-col gap-3 border-t border-[#ece8df] pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[#94a3b8]">
-            Dispatch Sync Pipeline
+          <span className="text-xs font-medium text-[#78716c]">
+            External Sync
           </span>
           {canRetrySync && (
             <button
@@ -173,65 +148,29 @@ export function IncidentInspectorPanel({
               onClick={() => {
                 void onRetrySync(incidentRecord.id);
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#f87171] bg-[#2a1215] px-4 py-2 text-xs font-semibold text-[#fca5a5] transition-all duration-150 hover:bg-[#3f181d] active:scale-[0.98] disabled:border-[#334155] disabled:bg-[#1b2230] disabled:text-[#64748b]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#b91c1c] bg-[#fef2f2] px-4 py-2 text-xs font-semibold text-[#b91c1c] transition-all duration-150 hover:bg-[#fee2e2] active:scale-[0.98] disabled:border-[#d6d3d1] disabled:bg-[#f5f5f4] disabled:text-[#78716c]"
             >
-              {isRetryingSync ? 'Retrying Sync...' : 'Retry Failed Sync'}
+              {isRetryingSync ? 'Retrying...' : 'Retry Sync'}
             </button>
           )}
         </div>
 
-        <div className="rounded-lg border border-[#1f293a] bg-[#0c0f14] p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
-            {/* Stage 1: Webhook & AI */}
-            <div className="flex shrink-0 items-center gap-2 rounded-lg border border-[#166534] bg-[#0f261a] px-3 py-2 text-xs font-medium text-[#86efac]">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#34d399]" aria-hidden="true" />
-              Webhook + AI
-            </div>
-
-            {/* Animated SVG Connector */}
-            <svg
-              className="hidden h-12 w-10 shrink-0 sm:block"
-              viewBox="0 0 40 48"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 24 C16 24, 16 12, 40 12"
-                stroke={notionStrokeColor}
-                strokeWidth="2"
-                className={
-                  isRetryingSync && incidentRecord.notion_status === 'FAILED'
-                    ? 'animate-pipeline-dash'
-                    : 'transition-colors duration-300'
-                }
-              />
-              <path
-                d="M0 24 C16 24, 16 36, 40 36"
-                stroke={whatsappStrokeColor}
-                strokeWidth="2"
-                className={
-                  isRetryingSync && incidentRecord.whatsapp_status === 'FAILED'
-                    ? 'animate-pipeline-dash'
-                    : 'transition-colors duration-300'
-                }
-              />
-            </svg>
-
-            {/* Stage 2: External Targets */}
-            <div className="flex flex-1 flex-col gap-2.5">
-              <SyncStatusBadge
-                integrationLabel="Notion"
-                status={incidentRecord.notion_status}
-                attemptsCount={incidentRecord.notion_attempts}
-                errorMessage={incidentRecord.notion_error}
-              />
-              <SyncStatusBadge
-                integrationLabel="WhatsApp"
-                status={incidentRecord.whatsapp_status}
-                attemptsCount={incidentRecord.whatsapp_attempts}
-                errorMessage={incidentRecord.whatsapp_error}
-              />
-            </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-[#e5e0d5] bg-[#faf8f4] p-3">
+            <SyncStatusBadge
+              integrationLabel="Notion"
+              status={incidentRecord.notion_status}
+              attemptsCount={incidentRecord.notion_attempts}
+              errorMessage={incidentRecord.notion_error}
+            />
+          </div>
+          <div className="rounded-lg border border-[#e5e0d5] bg-[#faf8f4] p-3">
+            <SyncStatusBadge
+              integrationLabel="WhatsApp"
+              status={incidentRecord.whatsapp_status}
+              attemptsCount={incidentRecord.whatsapp_attempts}
+              errorMessage={incidentRecord.whatsapp_error}
+            />
           </div>
         </div>
       </div>

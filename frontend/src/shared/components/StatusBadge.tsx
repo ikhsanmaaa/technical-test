@@ -5,23 +5,23 @@ import type {
 } from '../types/incident.types';
 
 const URGENCY_BADGE_STYLES: Record<IncidentUrgency, string> = {
-  Critical: 'border-[#7f1d1d] bg-[#2a1215] text-[#fca5a5]',
-  High: 'border-[#7c2d12] bg-[#2a1a0e] text-[#fdba74]',
-  Medium: 'border-[#713f12] bg-[#26200d] text-[#fde047]',
-  Low: 'border-[#334155] bg-[#1e2534] text-[#cbd5e1]',
+  Critical: 'border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
+  High: 'border-[#fed7aa] bg-[#fff7ed] text-[#c2410c]',
+  Medium: 'border-[#fde68a] bg-[#fefce8] text-[#a16207]',
+  Low: 'border-[#d6d3d1] bg-[#f5f5f4] text-[#44403c]',
 };
 
 const SENTIMENT_BADGE_STYLES: Record<IncidentSentiment, string> = {
-  Negative: 'border-[#7f1d1d] bg-[#241114] text-[#fca5a5]',
-  Neutral: 'border-[#334155] bg-[#1b2230] text-[#cbd5e1]',
-  Positive: 'border-[#166534] bg-[#0f261a] text-[#86efac]',
+  Negative: 'border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
+  Neutral: 'border-[#d6d3d1] bg-[#f5f5f4] text-[#44403c]',
+  Positive: 'border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]',
 };
 
 const SYNC_STATUS_BADGE_STYLES: Record<SyncStatus, string> = {
-  SUCCESS: 'border-[#166534] bg-[#0f261a] text-[#86efac]',
-  FAILED: 'border-[#7f1d1d] bg-[#2a1215] text-[#fca5a5]',
-  PENDING: 'border-[#713f12] bg-[#26200d] text-[#fde047]',
-  SKIPPED: 'border-[#334155] bg-[#1b2230] text-[#94a3b8]',
+  SUCCESS: 'border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]',
+  FAILED: 'border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
+  PENDING: 'border-[#fde68a] bg-[#fefce8] text-[#a16207]',
+  SKIPPED: 'border-[#e7e5e4] bg-[#f5f5f4] text-[#57534e]',
 };
 
 interface UrgencyBadgeProps {
@@ -35,7 +35,7 @@ export function UrgencyBadge({ urgency }: UrgencyBadgeProps) {
     >
       {urgency === 'Critical' && (
         <span
-          className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#f87171]"
+          className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#dc2626]"
           aria-hidden="true"
         />
       )}
@@ -75,27 +75,27 @@ export function SyncStatusBadge({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-nowrap items-center gap-1.5">
+      <div className="flex flex-nowrap items-center gap-2">
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-200 ${SYNC_STATUS_BADGE_STYLES[status]}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors duration-200 ${SYNC_STATUS_BADGE_STYLES[status]}`}
           title={errorMessage ?? statusLabel}
         >
           {status === 'FAILED' && (
             <span
-              className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#f87171]"
+              className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#dc2626]"
               aria-hidden="true"
             />
           )}
           {statusLabel}
         </span>
         {attemptsCount > 0 && (
-          <span className="font-mono-tabular whitespace-nowrap text-xs text-[#94a3b8]">
+          <span className="font-mono-tabular whitespace-nowrap text-xs text-[#78716c]">
             ({attemptsCount} {attemptsCount === 1 ? 'attempt' : 'attempts'})
           </span>
         )}
       </div>
       {status === 'FAILED' && errorMessage && (
-        <p className="max-w-xs whitespace-normal break-words text-xs text-[#fca5a5]">
+        <p className="whitespace-normal break-words text-xs text-[#b91c1c]">
           {errorMessage}
         </p>
       )}

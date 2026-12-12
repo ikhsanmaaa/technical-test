@@ -39,10 +39,8 @@ export function App() {
       lastUpdatedLabel={lastUpdatedLabel}
       onRefreshAll={handleRefreshAll}
     >
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[320px_1fr]">
-        <MetricsOverview {...metricsState} />
-        <IncidentFeedTable {...incidentFeedState} />
-      </div>
+      <MetricsOverview {...metricsState} />
+      <IncidentFeedTable {...incidentFeedState} />
     </DashboardLayout>
   );
 }
