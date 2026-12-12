@@ -4,6 +4,18 @@ Layanan otomatisasi penerimaan keluhan pelanggan (simulasi WhatsApp Webhook), kl
 
 ---
 
+## Demo Live
+
+Aplikasi ini berjalan di VPS sendiri (Podman rootless + Quadlet + Caddy, TLS otomatis), bukan di Vercel/layanan PaaS.
+
+| Halaman | URL |
+| --- | --- |
+| Operational Dashboard | https://triage.ikhsanma.my.id/ |
+| Swagger / OpenAPI Docs | https://triage.ikhsanma.my.id/api/docs |
+| Backend API | https://triage.ikhsanma.my.id/api/incidents |
+
+---
+
 ## Struktur Repository
 - `/backend` — REST API & AI Orchestration Service (**NestJS + Prisma ORM + PostgreSQL**)
   - `src/core/` — `prisma/` & `contracts/` (shared domain constants & types)
