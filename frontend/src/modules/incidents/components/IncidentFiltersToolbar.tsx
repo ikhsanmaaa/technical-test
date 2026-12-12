@@ -20,54 +20,49 @@ export function IncidentFiltersToolbar({
   onSelectSort,
 }: IncidentFiltersToolbarProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-[#e4e4e7] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
-          Filter by Urgency
-        </span>
-        <div
-          role="group"
-          aria-label="Filter incidents by urgency"
-          className="flex flex-wrap items-center gap-2"
-        >
-          {URGENCY_FILTER_OPTIONS.map((urgencyOption) => {
-            const isSelected = selectedUrgency === urgencyOption;
-            return (
-              <button
-                key={urgencyOption}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSelectUrgency(urgencyOption)}
-                className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isSelected
-                    ? 'border-[#0f4c81] bg-[#0f4c81] text-white'
-                    : 'border-[#d4d4d8] bg-white text-[#18181b] hover:bg-[#f4f4f5]'
-                }`}
-              >
-                {urgencyOption}
-              </button>
-            );
-          })}
-        </div>
+    <div className="flex flex-col gap-3 rounded-xl border border-[#222c3c] bg-[#141922] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        role="group"
+        aria-label="Filter incidents by urgency"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {URGENCY_FILTER_OPTIONS.map((urgencyOption) => {
+          const isSelected = selectedUrgency === urgencyOption;
+          return (
+            <button
+              key={urgencyOption}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectUrgency(urgencyOption)}
+              className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                isSelected
+                  ? 'bg-[#f59e0b] text-[#0c0f14]'
+                  : 'bg-transparent text-[#94a3b8] hover:bg-[#1e2534] hover:text-[#f1f5f9]'
+              }`}
+            >
+              {urgencyOption}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex flex-col gap-2 lg:items-end">
-        <span className="text-xs font-semibold uppercase tracking-wide text-[#52525b]">
-          Sort Order ({totalVisibleCount} shown)
+      <div className="flex items-center justify-between gap-3 sm:justify-end">
+        <span className="font-mono-tabular text-xs text-[#94a3b8]">
+          {totalVisibleCount} shown
         </span>
         <div
           role="group"
           aria-label="Sort incidents"
-          className="inline-flex rounded-lg border border-[#d4d4d8] bg-[#f4f4f5] p-1"
+          className="inline-flex rounded-lg border border-[#263042] bg-[#0c0f14] p-0.5"
         >
           <button
             type="button"
             aria-pressed={selectedSort === 'priority'}
             onClick={() => onSelectSort('priority')}
-            className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`min-h-[40px] rounded-md px-3 py-1 text-xs font-semibold transition-all duration-150 ${
               selectedSort === 'priority'
-                ? 'bg-white text-[#18181b] shadow-xs'
-                : 'text-[#52525b] hover:text-[#18181b]'
+                ? 'bg-[#1e293b] text-[#f8fafc]'
+                : 'text-[#94a3b8] hover:text-[#f1f5f9]'
             }`}
           >
             Priority
@@ -76,10 +71,10 @@ export function IncidentFiltersToolbar({
             type="button"
             aria-pressed={selectedSort === 'latest'}
             onClick={() => onSelectSort('latest')}
-            className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`min-h-[40px] rounded-md px-3 py-1 text-xs font-semibold transition-all duration-150 ${
               selectedSort === 'latest'
-                ? 'bg-white text-[#18181b] shadow-xs'
-                : 'text-[#52525b] hover:text-[#18181b]'
+                ? 'bg-[#1e293b] text-[#f8fafc]'
+                : 'text-[#94a3b8] hover:text-[#f1f5f9]'
             }`}
           >
             Latest

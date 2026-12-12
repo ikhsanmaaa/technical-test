@@ -41,7 +41,10 @@ Dipisah per PIC agar tidak saling tabrakan:
 - **Naming Convention (Strict — Backend, Frontend, Tests):**
   - **Dilarang menggunakan singkatan pada penamaan variabel, parameter, properti, maupun fungsi.** Gunakan nama deskriptif penuh (contoh: `whatsappStatus` bukan `waStatus`, `messageText` bukan `msg`, `response` bukan `res`, `request` bukan `req`, `error` bukan `err`, `index` bukan `idx`, `attemptsCount` bukan `cnt`).
 - **Backend (`/backend` — NestJS):**
-  - **Folder Structure:** Di luar folder `components/` (atau sub-unit yang ditetapkan), file per modul hanya boleh berisi `*.controller.ts` dan `*.service.ts` (selain file wiring wajib NestJS seperti `*.module.ts` / `main.ts`). Jangan membuat file lepas tambahan (helper/mapper/repository terpisah) di luar struktur tersebut.
+  - **Folder Structure (NestJS Best Practice):**
+    - `src/core/` untuk shared infrastructure (`prisma/`) & shared domain constants/types (`contracts/`).
+    - `src/modules/<module-name>/`: root folder modul hanya berisi `*.module.ts`, `*.controller.ts`, `*.service.ts` (dan `*.spec.ts` jika perlu); DTO ditempatkan di dalam subfolder `dto/request/` dan `dto/response/`, serta interface modul di dalam subfolder `interfaces/` (dilarang mendeklarasikan `interface` di dalam `*.service.ts`).
+    - `src/app.module.ts` dan `src/main.ts` di root `src/`.
   - Thin controllers; all business logic in services.
   - Validate every incoming payload with `class-validator` + `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`).
   - Persist raw webhook payload to PostgreSQL **before** calling OpenAI so customer messages are never lost.

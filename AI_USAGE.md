@@ -27,13 +27,20 @@ Sebelum menulis kode, dilakukan evaluasi beberapa opsi arsitektur bersama AI:
 | Planning | Bedah brief & persiapan | "Tolong baca brief-test.md berikan saya gambaran apa saja yang perlu saya persiapkan" |
 | Architecture | Evaluasi stack & trade-off | Diskusi perbandingan Prisma vs TypeORM, evaluasi n8n dan Qdrant vs PostgreSQL ranking |
 | Setup | Struktur monorepo & docs | Setup folder `orchestration` mengikuti struktur brief + `architecture/` + `AGENTS.md` + `AI_USAGE.md` |
-| Backend | *(isi saat fase backend)* | - |
-| Frontend | *(isi saat fase frontend)* | - |
-| Testing & Docker | *(isi saat fase testing/docker)* | - |
+| Backend | `BE-001` Foundation & Prisma | Bootstrap NestJS TypeScript, Prisma `Incident` schema + indexes, global `ValidationPipe` & CORS |
+| Frontend | `FE-001` Modular Dashboard | Bootstrap React 19 + Vite 6 + Tailwind v4 modular (`metrics`, `incidents`, `shared`) + UI states & A11y (`antislop` `during`) |
+| Backend | `BE-002`, `BE-002B`, `BE-002C` & Interfaces | Implementasi modul `webhook`, `ai-triage`, `integrations`, `incidents`, lalu refactor ke struktur NestJS best practice (`core/`, `modules/`, `dto/request/`, `dto/response/`, `interfaces/`) |
+| Testing & Docker | `BE-003` & Phase 5 | Setup Jest `/tests` (3+ test suite wajib), `Dockerfile` BE/FE, `docker-compose.yml`, `.env.example`, `REVIEW_NOTES.md`, & `README.md` |
 
 ## 4. Bagian yang Dihasilkan AI vs Review & Perbaikan Manual
 *(Isi jujur setiap kali menemukan bug, edge case, atau penyesuaian desain pada output AI)*
 
 | Modul / File | Dihasilkan AI | Masalah / Kekurangan yang Ditemukan | Perbaikan Manual |
 |---|---|---|---|
-| *(contoh: `ai-triage.service.ts`)* | *(parser JSON awal)* | *(misal: belum strip markdown fence / enum case-sensitive)* | *(ditambahkan normalisasi + fallback)* |
+| `backend/prisma/schema.prisma` | Prisma schema awal untuk tabel `incidents` | Error validasi `P1012` karena datasource dinamai `database` (aturan zero-abbreviation) sementara atribut native masih `@db.Uuid`/`@db.Text`/`@db.Timestamptz` | Diperbaiki ke `@database.Uuid`, `@database.Text`, `@database.Timestamptz` hingga `prisma validate` lulus |
+| `backend/package.json` | Script CLI Prisma (`npx prisma`) | `npx prisma` ter-intercept oleh proxy lokal saat binary tidak di global PATH | Ditambahkan npm scripts `prisma:validate` & `prisma:generate` yang memanggil local `node_modules/.bin/prisma` |
+| `backend/src/*` | Struktur folder flat awal (`src/components/`, `src/prisma/`, `src/webhook/`, dll.) | Kurang terbaca dan tidak mengikuti konvensi NestJS best practice | Direstrukturisasi menjadi `src/core/` (`prisma/`, `contracts/`) dan `src/modules/` (`ai-triage/`, `integrations/`, `incidents/`, `webhook/`) |
+| `backend/src/modules/*/dto` | DTO awal digabung di `incident.contracts.ts` | Sulit membedakan kontrak request vs response per modul | Dipecah ke subfolder `dto/request/` dan `dto/response/` di masing-masing modul (`webhook/` & `incidents/`) |
+| `backend/src/modules/*/*.service.ts` | Deklarasi `interface` inline di dalam file service (`OpenAiChatCompletionResponse`, `RetryableError`, `IncomingWebhookResult`) | Mencampur definisi tipe internal dengan logika service | Diekstrak ke subfolder `interfaces/` di masing-masing modul (`ai-triage/interfaces/`, `integrations/interfaces/`, `webhook/interfaces/`) |
+| `backend/Dockerfile` | Startup command awal `prisma migrate deploy` | Belum ada folder `prisma/migrations` tanpa DB lokal, sehingga container baru bisa gagal start | Menggunakan `npx prisma db push --skip-generate && node dist/main` agar tabel `incidents` + index otomatis terbentuk saat `docker compose up` |
+| `backend/src/modules/integrations/integrations.service.ts` | Simulasi gagal `[SIMULATE_FAIL_NOTION]` / `[SIMULATE_FAIL_WHATSAPP]` | Saat live test klik tombol `Retry Sync` di dashboard, tag di `messageText` tetap memicu error sehingga retry gagal terus | Menambahkan flag `isManualRetry` agar tag simulasi gagal hanya berlaku saat webhook awal dan berhasil pulih (`SUCCESS`) saat manual retry |

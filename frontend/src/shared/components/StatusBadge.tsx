@@ -5,23 +5,23 @@ import type {
 } from '../types/incident.types';
 
 const URGENCY_BADGE_STYLES: Record<IncidentUrgency, string> = {
-  Critical: 'bg-[#fef2f2] text-[#991b1b] border-[#fecaca]',
-  High: 'bg-[#fff7ed] text-[#9a3412] border-[#fed7aa]',
-  Medium: 'bg-[#fefce8] text-[#854d0e] border-[#fef08a]',
-  Low: 'bg-[#f4f4f5] text-[#3f3f46] border-[#d4d4d8]',
+  Critical: 'border-[#7f1d1d] bg-[#2a1215] text-[#fca5a5]',
+  High: 'border-[#7c2d12] bg-[#2a1a0e] text-[#fdba74]',
+  Medium: 'border-[#713f12] bg-[#26200d] text-[#fde047]',
+  Low: 'border-[#334155] bg-[#1e2534] text-[#cbd5e1]',
 };
 
 const SENTIMENT_BADGE_STYLES: Record<IncidentSentiment, string> = {
-  Negative: 'bg-[#fef2f2] text-[#991b1b] border-[#fecaca]',
-  Neutral: 'bg-[#f4f4f5] text-[#3f3f46] border-[#d4d4d8]',
-  Positive: 'bg-[#f0fdf4] text-[#166534] border-[#bbf7d0]',
+  Negative: 'border-[#7f1d1d] bg-[#241114] text-[#fca5a5]',
+  Neutral: 'border-[#334155] bg-[#1b2230] text-[#cbd5e1]',
+  Positive: 'border-[#166534] bg-[#0f261a] text-[#86efac]',
 };
 
 const SYNC_STATUS_BADGE_STYLES: Record<SyncStatus, string> = {
-  SUCCESS: 'bg-[#f0fdf4] text-[#166534] border-[#bbf7d0]',
-  FAILED: 'bg-[#fef2f2] text-[#991b1b] border-[#fecaca]',
-  PENDING: 'bg-[#fefce8] text-[#854d0e] border-[#fef08a]',
-  SKIPPED: 'bg-[#f4f4f5] text-[#52525b] border-[#e4e4e7]',
+  SUCCESS: 'border-[#166534] bg-[#0f261a] text-[#86efac]',
+  FAILED: 'border-[#7f1d1d] bg-[#2a1215] text-[#fca5a5]',
+  PENDING: 'border-[#713f12] bg-[#26200d] text-[#fde047]',
+  SKIPPED: 'border-[#334155] bg-[#1b2230] text-[#94a3b8]',
 };
 
 interface UrgencyBadgeProps {
@@ -31,8 +31,14 @@ interface UrgencyBadgeProps {
 export function UrgencyBadge({ urgency }: UrgencyBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${URGENCY_BADGE_STYLES[urgency]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-semibold ${URGENCY_BADGE_STYLES[urgency]}`}
     >
+      {urgency === 'Critical' && (
+        <span
+          className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#f87171]"
+          aria-hidden="true"
+        />
+      )}
       {urgency}
     </span>
   );
@@ -45,7 +51,7 @@ interface SentimentBadgeProps {
 export function SentimentBadge({ sentiment }: SentimentBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${SENTIMENT_BADGE_STYLES[sentiment]}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${SENTIMENT_BADGE_STYLES[sentiment]}`}
     >
       {sentiment}
     </span>
@@ -69,21 +75,27 @@ export function SyncStatusBadge({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-nowrap items-center gap-1.5">
         <span
-          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${SYNC_STATUS_BADGE_STYLES[status]}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-200 ${SYNC_STATUS_BADGE_STYLES[status]}`}
           title={errorMessage ?? statusLabel}
         >
+          {status === 'FAILED' && (
+            <span
+              className="animate-status-beacon inline-block h-1.5 w-1.5 rounded-full bg-[#f87171]"
+              aria-hidden="true"
+            />
+          )}
           {statusLabel}
         </span>
         {attemptsCount > 0 && (
-          <span className="text-xs text-[#52525b] tabular-nums">
+          <span className="font-mono-tabular whitespace-nowrap text-xs text-[#94a3b8]">
             ({attemptsCount} {attemptsCount === 1 ? 'attempt' : 'attempts'})
           </span>
         )}
       </div>
       {status === 'FAILED' && errorMessage && (
-        <p className="max-w-xs text-xs text-[#991b1b] break-words">
+        <p className="max-w-xs whitespace-normal break-words text-xs text-[#fca5a5]">
           {errorMessage}
         </p>
       )}

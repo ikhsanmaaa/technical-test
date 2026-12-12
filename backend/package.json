@@ -8,6 +8,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
+    "test": "jest --config ../tests/jest.config.cjs",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate deploy"
@@ -26,9 +27,12 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.5",
     "@types/express": "^5.0.1",
+    "@types/jest": "^30.0.0",
     "@types/node": "^22.13.10",
+    "jest": "^30.5.2",
     "prisma": "^6.5.0",
     "source-map-support": "^0.5.21",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.2"
   }
