@@ -343,6 +343,7 @@ export function WebhookSimulatorModal({
                     id="webhook-customer-name"
                     type="text"
                     required
+                    maxLength={200}
                     value={customerName}
                     onChange={(changeEvent) =>
                       setCustomerName(changeEvent.target.value)
@@ -362,6 +363,7 @@ export function WebhookSimulatorModal({
                     id="webhook-sender-phone"
                     type="text"
                     required
+                    maxLength={20}
                     value={senderPhone}
                     onChange={(changeEvent) =>
                       setSenderPhone(changeEvent.target.value)
@@ -399,6 +401,7 @@ export function WebhookSimulatorModal({
                   id="webhook-message-text"
                   rows={3}
                   required
+                  maxLength={4000}
                   value={messageText}
                   onChange={(changeEvent) =>
                     setMessageText(changeEvent.target.value)

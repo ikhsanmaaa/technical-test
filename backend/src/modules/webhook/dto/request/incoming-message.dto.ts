@@ -4,12 +4,14 @@ import {
   IsNotEmpty,
   IsString,
   Matches,
+  MaxLength,
 } from 'class-validator';
 
 export class IncomingMessageDto {
-  @ApiProperty({ example: 'MSG-2026-001' })
+  @ApiProperty({ example: 'MSG-2026-001', maxLength: 128 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(128)
   message_id!: string;
 
   @ApiProperty({ example: '+6281234567890' })
@@ -20,16 +22,19 @@ export class IncomingMessageDto {
   })
   sender_phone!: string;
 
-  @ApiProperty({ example: 'Budi Santoso' })
+  @ApiProperty({ example: 'Budi Santoso', maxLength: 200 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   customer_name!: string;
 
   @ApiProperty({
     example: 'Aplikasi selalu force close saat saya klik tombol bayar!',
+    maxLength: 4000,
   })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(4000)
   message_text!: string;
 
   @ApiProperty({ example: '2026-11-30T10:00:00Z' })

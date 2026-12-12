@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import {
   ALLOWED_SORT_ORDERS,
   ALLOWED_URGENCIES,
@@ -26,4 +27,17 @@ export class ListIncidentsQueryDto {
   @IsString()
   @IsIn(ALLOWED_SORT_ORDERS)
   sort?: IncidentSortOrder;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 500,
+    default: 200,
+    example: 200,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  limit?: number;
 }

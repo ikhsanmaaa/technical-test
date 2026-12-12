@@ -27,7 +27,11 @@ export class IncidentsController {
   async listIncidents(
     @Query() query: ListIncidentsQueryDto,
   ): Promise<IncidentResponseDto[]> {
-    return this.incidentsService.listIncidents(query.urgency, query.sort);
+    return this.incidentsService.listIncidents(
+      query.urgency,
+      query.sort,
+      query.limit,
+    );
   }
 
   @Get('metrics')

@@ -1,5 +1,11 @@
 import 'reflect-metadata';
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  UnauthorizedException,
+  ValidationPipe,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createHmac } from 'crypto';
 import { IncomingMessageDto } from '../backend/src/modules/webhook/dto/request/incoming-message.dto';
 import { WebhookService } from '../backend/src/modules/webhook/webhook.service';
 import { PrismaService } from '../backend/src/core/prisma/prisma.service';
@@ -87,6 +93,20 @@ describe('Webhook Validation & Processing', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
+  it('rejects payload with oversized message_text exceeding 4000 characters', async () => {
+    const oversizedPayload = {
+      ...validPayload,
+      message_text: 'A'.repeat(4001),
+    };
+
+    await expect(
+      validationPipe.transform(oversizedPayload, {
+        type: 'body',
+        metatype: IncomingMessageDto,
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
   it('enforces idempotency on duplicate message_id without re-running AI or integrations', async () => {
     const existingIncidentRecord = {
       id: '11111111-1111-1111-1111-111111111111',
@@ -133,7 +153,12 @@ describe('Webhook Validation & Processing', () => {
       integrationsServiceMock,
     );
 
+    const configServiceMock = {
+      get: () => undefined,
+    } as unknown as ConfigService;
+
     const webhookService = new WebhookService(
+      configServiceMock,
       prismaServiceMock,
       aiTriageServiceMock,
       integrationsServiceMock,
@@ -146,5 +171,55 @@ describe('Webhook Validation & Processing', () => {
     expect(webhookResult.incident.message_id).toBe(validPayload.message_id);
     expect(aiTriageServiceMock.analyzeMessage).not.toHaveBeenCalled();
     expect(integrationsServiceMock.syncIncidentIntegrations).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing or invalid webhook signature when WEBHOOK_SECRET is configured', () => {
+    const configServiceMock = {
+      get: (key: string) =>
+        key === 'WEBHOOK_SECRET' ? 'super-secret-homelab-key' : undefined,
+    } as unknown as ConfigService;
+
+    const webhookService = new WebhookService(
+      configServiceMock,
+      {} as PrismaService,
+      {} as AiTriageService,
+      {} as IntegrationsService,
+      {} as IncidentsService,
+    );
+
+    expect(() =>
+      webhookService.verifyWebhookSignature(validPayload, undefined),
+    ).toThrow(UnauthorizedException);
+
+    expect(() =>
+      webhookService.verifyWebhookSignature(validPayload, 'sha256=invalid'),
+    ).toThrow(UnauthorizedException);
+  });
+
+  it('accepts valid HMAC-SHA256 webhook signature when WEBHOOK_SECRET is configured', () => {
+    const webhookSecret = 'super-secret-homelab-key';
+    const configServiceMock = {
+      get: (key: string) =>
+        key === 'WEBHOOK_SECRET' ? webhookSecret : undefined,
+    } as unknown as ConfigService;
+
+    const webhookService = new WebhookService(
+      configServiceMock,
+      {} as PrismaService,
+      {} as AiTriageService,
+      {} as IntegrationsService,
+      {} as IncidentsService,
+    );
+
+    const validSignature = createHmac('sha256', webhookSecret)
+      .update(JSON.stringify(validPayload))
+      .digest('hex');
+
+    expect(() =>
+      webhookService.verifyWebhookSignature(
+        validPayload,
+        `sha256=${validSignature}`,
+      ),
+    ).not.toThrow();
   });
 });

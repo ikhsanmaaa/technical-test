@@ -9,6 +9,7 @@ Dokumentasi transparansi penggunaan AI Coding Assistant selama pengerjaan **Smar
   - `project-manager` ([skill/project-manager/SKILL.md](./skill/project-manager/SKILL.md)) — perencanaan arsitektur, spesifikasi per modul, roadmap, dan tracking tanpa menyentuh source code.
   - `nest-coder` ([skill/nest-coder/SKILL.md](./skill/nest-coder/SKILL.md)) — guardrail arsitektur NestJS (thin controller, strict DTO validation, secure defaults, TypeScript ketat).
   - `react-coder` ([skill/react-coder/SKILL.md](./skill/react-coder/SKILL.md)) — guardrail React modular (functional components, hooks hygiene, explicit loading/empty/error states, aksesibilitas).
+  - `security-engineer` ([skill/security-engineer/SKILL.md](./skill/security-engineer/SKILL.md)) — audit keamanan read-only lintas BE, FE, dan container + rekomendasi remediasi aman regresi.
 - **UI & Quality Tooling (non-skill / plugin):**
   - **Anti Slop (`antislop`, mode `during`)** — filter kualitas UI/UX untuk mencegah generic AI slop (tanpa statistik palsu, tanpa tombol mati, kontras WCAG AA, navigasi keyboard, dan layout mobile yang rapi).
   - **Ponytail & RTK** — menjaga kode tetap minimal (YAGNI, tanpa bloat/over-engineering) dan efisiensi konteks saat eksekusi CLI.

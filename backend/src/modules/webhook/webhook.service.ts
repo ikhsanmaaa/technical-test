@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { AiTriageService } from '../ai-triage/ai-triage.service';
 import { IncomingMessageDto } from './dto/request/incoming-message.dto';
 import { WebhookIncidentResponseDto } from './dto/response/webhook-incident.response.dto';
@@ -10,11 +12,47 @@ import { IncomingWebhookResult } from './interfaces/incoming-webhook-result.inte
 @Injectable()
 export class WebhookService {
   constructor(
+    private readonly configService: ConfigService,
     private readonly prismaService: PrismaService,
     private readonly aiTriageService: AiTriageService,
     private readonly integrationsService: IntegrationsService,
     private readonly incidentsService: IncidentsService,
   ) {}
+
+  verifyWebhookSignature(
+    payload: IncomingMessageDto,
+    signatureHeader?: string,
+  ): void {
+    const webhookSecret = (
+      this.configService.get<string>('WEBHOOK_SECRET') || ''
+    ).trim();
+
+    if (webhookSecret.length === 0) {
+      return;
+    }
+
+    if (!signatureHeader || signatureHeader.trim().length === 0) {
+      throw new UnauthorizedException('Invalid webhook signature');
+    }
+
+    const normalizedHeader = signatureHeader.trim().startsWith('sha256=')
+      ? signatureHeader.trim().slice(7)
+      : signatureHeader.trim();
+
+    const expectedSignature = createHmac('sha256', webhookSecret)
+      .update(JSON.stringify(payload))
+      .digest('hex');
+
+    const providedBuffer = Buffer.from(normalizedHeader, 'utf8');
+    const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+
+    if (
+      providedBuffer.length !== expectedBuffer.length ||
+      !timingSafeEqual(providedBuffer, expectedBuffer)
+    ) {
+      throw new UnauthorizedException('Invalid webhook signature');
+    }
+  }
 
   async processIncomingMessage(
     payload: IncomingMessageDto,

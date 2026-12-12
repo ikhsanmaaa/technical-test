@@ -143,9 +143,16 @@ export class IntegrationsService {
         .trim()
         .toLowerCase() === 'true';
 
+    const isFailureSimulationEnabled =
+      (this.configService.get<string>('ENABLE_FAILURE_SIMULATION') || '')
+        .trim()
+        .toLowerCase() !== 'false';
+
     if (
       environmentForceFail ||
-      (!isManualRetry && incident.messageText.includes('[SIMULATE_FAIL_NOTION]'))
+      (isFailureSimulationEnabled &&
+        !isManualRetry &&
+        incident.messageText.includes('[SIMULATE_FAIL_NOTION]'))
     ) {
       const simulatedError: RetryableError = new Error(
         'Notion API simulated HTTP 500 Internal Server Error',
@@ -155,7 +162,7 @@ export class IntegrationsService {
     }
 
     this.logger.log(
-      `Notion mock ticket created for messageId=${incident.messageId} (${incident.category} / ${incident.urgency})`,
+      `Notion mock ticket created for messageId=${this.sanitizeLogValue(incident.messageId)} (${incident.category} / ${incident.urgency})`,
     );
   }
 
@@ -168,9 +175,15 @@ export class IntegrationsService {
         .trim()
         .toLowerCase() === 'true';
 
+    const isFailureSimulationEnabled =
+      (this.configService.get<string>('ENABLE_FAILURE_SIMULATION') || '')
+        .trim()
+        .toLowerCase() !== 'false';
+
     if (
       environmentForceFail ||
-      (!isManualRetry &&
+      (isFailureSimulationEnabled &&
+        !isManualRetry &&
         incident.messageText.includes('[SIMULATE_FAIL_WHATSAPP]'))
     ) {
       const simulatedError: RetryableError = new Error(
@@ -181,7 +194,7 @@ export class IntegrationsService {
     }
 
     this.logger.log(
-      `WhatsApp mock auto-reply sent to ${incident.senderPhone} for messageId=${incident.messageId}`,
+      `WhatsApp mock auto-reply sent to ${this.maskPhoneNumber(incident.senderPhone)} for messageId=${this.sanitizeLogValue(incident.messageId)}`,
     );
   }
 
@@ -259,6 +272,18 @@ export class IntegrationsService {
       return error.message;
     }
     return String(error);
+  }
+
+  private sanitizeLogValue(rawValue: string): string {
+    return rawValue.replace(/[\r\n]+/g, ' ').trim();
+  }
+
+  private maskPhoneNumber(phoneNumber: string): string {
+    const cleanedPhone = this.sanitizeLogValue(phoneNumber);
+    if (cleanedPhone.length <= 6) {
+      return '***';
+    }
+    return `${cleanedPhone.slice(0, 4)}****${cleanedPhone.slice(-4)}`;
   }
 
   private async delay(milliseconds: number): Promise<void> {

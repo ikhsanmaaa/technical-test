@@ -50,6 +50,7 @@ export class IncidentsService {
   async listIncidents(
     urgency?: IncidentUrgency,
     sortOrder: IncidentSortOrder = 'priority',
+    maximumRecords = 200,
   ): Promise<IncidentResponseDto[]> {
     const whereClause: Prisma.IncidentWhereInput = urgency ? { urgency } : {};
     const orderByClause: Prisma.IncidentOrderByWithRelationInput[] =
@@ -57,9 +58,12 @@ export class IncidentsService {
         ? [{ receivedAt: 'desc' }]
         : [{ urgencyRank: 'desc' }, { receivedAt: 'desc' }];
 
+    const boundedTake = Math.min(Math.max(maximumRecords, 1), 500);
+
     const incidentRecords = await this.prismaService.incident.findMany({
       where: whereClause,
       orderBy: orderByClause,
+      take: boundedTake,
     });
 
     return incidentRecords.map((incidentRecord) =>

@@ -7,7 +7,7 @@ Monorepo for the Smart Customer Feedback & Incident Triage System technical stud
 - `/tests`: Jest automated test suite (minimum 3 core scenarios)
 - `/architecture`: System architecture, per-module specs (`<module>/SPEC.md`), and implementation roadmap
 - `/progress`: Per-PIC task tracker (`be/` & `fe/`, masing-masing berisi `CURRENT_TASK.md` & `FINISHED_TASK.md`)
-- `/skill`: Salinan referensi skill (`project-manager`, `nest-coder`, `react-coder`) untuk transparansi reviewer — agent tetap memuat skill dari konfigurasi global seperti biasa.
+- `/skill`: Salinan referensi skill (`project-manager`, `nest-coder`, `react-coder`, `security-engineer`) untuk transparansi reviewer — agent tetap memuat skill dari konfigurasi global seperti biasa.
 
 ## Source of Truth
 Always read before implementing:
