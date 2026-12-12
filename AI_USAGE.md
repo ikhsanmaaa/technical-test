@@ -21,7 +21,6 @@ Sebelum menulis kode, dilakukan evaluasi beberapa opsi arsitektur bersama AI:
 3. **Menolak Qdrant (Vector DB):** Sempat mengevaluasi Qdrant untuk pencarian/ranking, namun diputuskan **tidak digunakan** karena kebutuhan brief adalah klasifikasi pesan tunggal (bukan RAG/semantic search). Sebagai gantinya, menggunakan **urgency priority ranking** langsung di PostgreSQL (`urgency_rank` + `timestamp DESC`).
 
 ## 3. Contoh Prompt Utama
-*(Catat prompt penting per fase selama pengerjaan)*
 
 | Fase | Tujuan | Ringkasan Prompt |
 |---|---|---|
@@ -32,9 +31,10 @@ Sebelum menulis kode, dilakukan evaluasi beberapa opsi arsitektur bersama AI:
 | Frontend | `FE-001` Modular Dashboard | Bootstrap React 19 + Vite 6 + Tailwind v4 modular (`metrics`, `incidents`, `shared`) + UI states & A11y (`antislop` `during`) |
 | Backend | `BE-002`, `BE-002B`, `BE-002C` & Interfaces | Implementasi modul `webhook`, `ai-triage`, `integrations`, `incidents`, lalu refactor ke struktur NestJS best practice (`core/`, `modules/`, `dto/request/`, `dto/response/`, `interfaces/`) |
 | Testing & Docker | `BE-003` & Phase 5 | Setup Jest `/tests` (3+ test suite wajib), `Dockerfile` BE/FE, `docker-compose.yml`, `.env.example`, `REVIEW_NOTES.md`, & `README.md` |
+| UI Redesign & Demo | `FE-002`–`FE-005` & `BE-004` | Redesign UI ke Warm Editorial Light Master-Detail yang lega, tambah Modal **Demo Webhook** (`readOnly` `message_id` + modal terpisah `201 Created` / `200 OK`) dan **Swagger `/api/docs`** |
+| Security Audit | `BE-005`, `BE-006`, `FE-006` | Audit keamanan read-only (`security-engineer`) ke `/security-audit/SECURITY_AUDIT_REPORT.md` lalu terapkan remediasi aman-regresi untuk public homelab |
 
 ## 4. Bagian yang Dihasilkan AI vs Review & Perbaikan Manual
-*(Isi jujur setiap kali menemukan bug, edge case, atau penyesuaian desain pada output AI)*
 
 | Modul / File | Dihasilkan AI | Masalah / Kekurangan yang Ditemukan | Perbaikan Manual |
 |---|---|---|---|
@@ -45,3 +45,5 @@ Sebelum menulis kode, dilakukan evaluasi beberapa opsi arsitektur bersama AI:
 | `backend/src/modules/*/*.service.ts` | Deklarasi `interface` inline di dalam file service (`OpenAiChatCompletionResponse`, `RetryableError`, `IncomingWebhookResult`) | Mencampur definisi tipe internal dengan logika service | Diekstrak ke subfolder `interfaces/` di masing-masing modul (`ai-triage/interfaces/`, `integrations/interfaces/`, `webhook/interfaces/`) |
 | `backend/Dockerfile` | Startup command awal `prisma migrate deploy` | Belum ada folder `prisma/migrations` tanpa DB lokal, sehingga container baru bisa gagal start | Menggunakan `npx prisma db push --skip-generate && node dist/main` agar tabel `incidents` + index otomatis terbentuk saat `docker compose up` |
 | `backend/src/modules/integrations/integrations.service.ts` | Simulasi gagal `[SIMULATE_FAIL_NOTION]` / `[SIMULATE_FAIL_WHATSAPP]` | Saat live test klik tombol `Retry Sync` di dashboard, tag di `messageText` tetap memicu error sehingga retry gagal terus | Menambahkan flag `isManualRetry` agar tag simulasi gagal hanya berlaku saat webhook awal dan berhasil pulih (`SUCCESS`) saat manual retry |
+| `frontend/src/modules/incidents/*` | Redesign awal Dark Ops 3-kolom + modal Demo Webhook | Layout 3 kolom gelap terlalu padat dan modal menutup diam-diam saat duplikat `200 OK` | Disederhanakan ke Warm Editorial Light 2-zona Master-Detail, `message_id` dibuat `readOnly` auto-generated, dan ditampilkan modal hasil terpisah untuk `201 Created` vs `200 OK` duplikat |
+| `backend/*`, `frontend/nginx.conf`, `docker-compose.yml` | Konfigurasi awal sebelum public deploy | Audit keamanan menemukan celah panjang string tak terbatas, query unbounded, `CORS_ORIGIN=*`, header keamanan/rate-limit Nginx, dan container root | Diterapkan `@MaxLength`, `take` limit, `CORS_ORIGIN` ketat, Nginx `limit_req` (`429`) + `64k` body cap + CSP aman Swagger, opt-in HMAC `WEBHOOK_SECRET`, `USER node`, dan `mem_limit` tanpa regresi (`16/16` tests PASS) |

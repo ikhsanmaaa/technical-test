@@ -12,7 +12,8 @@ Layanan otomatisasi penerimaan keluhan pelanggan (simulasi WhatsApp Webhook), kl
 - `/tests` — Automated Jest test suite (validasi webhook, parsing output AI, retry & isolasi kegagalan API eksternal)
 - `/architecture` — Dokumentasi arsitektur sistem, per-module specs (`<module>/SPEC.md`), dan roadmap
 - `/progress` — Task tracker terpisah per PIC (`/be` & `/fe`)
-- `/skill` — Salinan referensi custom AI skills yang digunakan (`project-manager`, `nest-coder`, `react-coder`)
+- `/security-audit` — Laporan audit keamanan (`SECURITY_AUDIT_REPORT.md`) & log remediasi aman regresi
+- `/skill` — Salinan referensi custom AI skills yang digunakan (`project-manager`, `nest-coder`, `react-coder`, `security-engineer`)
 - `docker-compose.yml` & `.env.example` — Konfigurasi container & environment
 - `REVIEW_NOTES.md` — Hasil code review & analisis regresi Laravel (Bagian C)
 - `AI_USAGE.md` — Dokumentasi transparansi kolaborasi AI Coding Assistant (Bagian D)
@@ -63,7 +64,7 @@ Detail lengkap: [architecture/SYSTEM_ARCHITECTURE.md](./architecture/SYSTEM_ARCH
    cp .env.example .env
    npm install
    npm run prisma:generate
-   npx prisma db push
+   DATABASE_URL="postgresql://postgres:postgres@localhost:5432/incident_triage?schema=public" npx prisma db push
    npm run start:dev
    ```
 3. **Frontend:**
@@ -77,7 +78,7 @@ Detail lengkap: [architecture/SYSTEM_ARCHITECTURE.md](./architecture/SYSTEM_ARCH
 ---
 
 ## Cara Menjalankan Automated Tests (Jest)
-Seluruh test suite berada di `/tests` (validasi webhook, parsing output AI & fallback, serta retry/isolasi kegagalan API eksternal):
+Seluruh test suite berada di `/tests` (3 suite, 16 test cases: validasi webhook + `@MaxLength` + idempotency + HMAC signature, parsing output AI & fallback, serta retry/isolasi kegagalan API eksternal):
 ```bash
 cd backend
 npm test
