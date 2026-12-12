@@ -1,4 +1,7 @@
-import { requestJson } from '../../../shared/services/apiClient';
+import {
+  requestJson,
+  requestJsonWithStatus,
+} from '../../../shared/services/apiClient';
 import type {
   IncidentCategory,
   IncidentRecord,
@@ -46,6 +49,8 @@ export async function overrideIncidentCategory(
   );
 }
 
+import type { IncomingWebhookPayload } from '../types/incidentFeed.types';
+
 export async function retryIncidentSync(
   incidentIdentifier: string,
   targetIntegration: RetrySyncTarget = 'all',
@@ -57,4 +62,27 @@ export async function retryIncidentSync(
       body: { target: targetIntegration },
     },
   );
+}
+
+export interface SendWebhookResult {
+  incident: IncidentRecord;
+  isDuplicate: boolean;
+  statusCode: number;
+}
+
+export async function sendIncomingWebhook(
+  payload: IncomingWebhookPayload,
+): Promise<SendWebhookResult> {
+  const responseResult = await requestJsonWithStatus<IncidentRecord>(
+    '/webhooks/incoming-message',
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
+  return {
+    incident: responseResult.data,
+    isDuplicate: responseResult.statusCode === 200,
+    statusCode: responseResult.statusCode,
+  };
 }

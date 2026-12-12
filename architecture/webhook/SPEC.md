@@ -31,3 +31,9 @@
 ## 4. Naming & Structure Constraint
 - Di luar `components/`, hanya boleh ada `*.controller.ts` dan `*.service.ts` (+ `*.module.ts`).
 - Dilarang menggunakan singkatan pada variabel, parameter, properti, maupun fungsi.
+
+## 5. Interactive API Documentation (OpenAPI / Swagger)
+- **Endpoint:** `GET /api/docs` (mounted via `@nestjs/swagger` `SwaggerModule.setup('api/docs', ...)`).
+- Seluruh DTO request (`IncomingMessageDto`, `UpdateIncidentCategoryDto`, `RetrySyncDto`, `ListIncidentsQueryDto`) wajib dilengkapi `@ApiProperty` / `@ApiPropertyOptional` dengan contoh payload realistis agar reviewer bisa langsung menguji endpoint dari Swagger UI.
+- Controller diberi tag `@ApiTags('Webhook')` dan `@ApiTags('Incidents')`.
+- Di Docker/Podman, `/api/docs` otomatis ter-proxy oleh Nginx frontend (`location /api/ -> http://backend:3000/api/`).

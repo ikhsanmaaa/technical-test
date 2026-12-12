@@ -10,6 +10,14 @@ export interface IncidentActionFeedback {
   message: string;
 }
 
+export interface IncomingWebhookPayload {
+  message_id: string;
+  sender_phone: string;
+  customer_name: string;
+  message_text: string;
+  timestamp: string;
+}
+
 export interface IncidentFeedState {
   incidents: IncidentRecord[];
   selectedUrgency: UrgencyFilterOption;

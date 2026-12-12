@@ -48,10 +48,15 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
 }
 
-export async function requestJson<ResponseData>(
+export interface ApiJsonResponse<ResponseData> {
+  statusCode: number;
+  data: ResponseData;
+}
+
+export async function requestJsonWithStatus<ResponseData>(
   endpointPath: string,
   options: ApiRequestOptions = {},
-): Promise<ResponseData> {
+): Promise<ApiJsonResponse<ResponseData>> {
   const { method = 'GET', body, signal } = options;
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -73,5 +78,20 @@ export async function requestJson<ResponseData>(
     throw new ApiRequestError(errorMessage, response.status);
   }
 
-  return (await response.json()) as ResponseData;
+  const responseData = (await response.json()) as ResponseData;
+  return {
+    statusCode: response.status,
+    data: responseData,
+  };
+}
+
+export async function requestJson<ResponseData>(
+  endpointPath: string,
+  options: ApiRequestOptions = {},
+): Promise<ResponseData> {
+  const responseResult = await requestJsonWithStatus<ResponseData>(
+    endpointPath,
+    options,
+  );
+  return responseResult.data;
 }

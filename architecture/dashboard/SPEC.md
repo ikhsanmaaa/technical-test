@@ -17,8 +17,11 @@ Organisasi wajib modular di bawah `frontend/src/`:
    - Menampilkan pelanggan, ringkasan aksi AI, badge kategori, sentiment, badge urgency, status sinkronisasi Notion & WhatsApp (termasuk alasan error jika `FAILED`).
    - Filter berdasarkan `Urgency` (`All`, `Critical`, `High`, `Medium`, `Low`) dan opsi urut (`Priority` / `Latest`).
 3. **Manual Override & Re-trigger:**
-   - Dropdown inline untuk mengubah kategori secara manual (`PATCH /api/incidents/:id/category`) dengan indikator `Manual`.
+   - Tombol inline untuk mengubah kategori secara manual (`PATCH /api/incidents/:id/category`) dengan indikator `Manual`.
    - Tombol `Retry Sync` saat status Notion atau WhatsApp `FAILED` (`POST /api/incidents/:id/retry-sync`).
+4. **Header Demo & API Docs Controls:**
+   - **Tombol `Demo Webhook`:** membuka modal dialog aksesibel (`role="dialog"`, `aria-modal="true"`, tutup dengan `Escape` / klik backdrop) dengan 3 preset 1-klik (*Critical Bug*, *Simulate Fail Notion*, *General Inquiry*), input editable (`customer_name`, `sender_phone`, `message_text`), auto-generate `message_id` unik & ISO timestamp, kirim real `POST /api/webhooks/incoming-message`, tampilkan loading/error state, lalu otomatis refresh Metrics & Incident Feed setelah sukses.
+   - **Link `API Docs`:** tautan `<a href="/api/docs" target="_blank" rel="noopener noreferrer">` menuju Swagger UI backend.
 
 ## 3. UI & Quality Rules
 - Wajib menangani state **Loading**, **Empty**, dan **Error** secara eksplisit.

@@ -3,14 +3,18 @@ import type { ReactNode } from 'react';
 interface DashboardLayoutProps {
   isRefreshing: boolean;
   lastUpdatedLabel: string | null;
+  apiDocsUrl: string;
   onRefreshAll: () => void;
+  onOpenWebhookDemo: () => void;
   children: ReactNode;
 }
 
 export function DashboardLayout({
   isRefreshing,
   lastUpdatedLabel,
+  apiDocsUrl,
   onRefreshAll,
+  onOpenWebhookDemo,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -44,9 +48,9 @@ export function DashboardLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {lastUpdatedLabel && (
-              <span className="font-mono-tabular hidden items-center gap-2 rounded-lg border border-[#e5e0d5] bg-[#f6f4ef] px-3 py-1.5 text-xs text-[#57534e] sm:inline-flex">
+              <span className="font-mono-tabular hidden items-center gap-2 rounded-lg border border-[#e5e0d5] bg-[#f6f4ef] px-3 py-1.5 text-xs text-[#57534e] md:inline-flex">
                 <span
                   className="inline-block h-1.5 w-1.5 rounded-full bg-[#15803d]"
                   aria-hidden="true"
@@ -54,6 +58,21 @@ export function DashboardLayout({
                 Synced {lastUpdatedLabel}
               </span>
             )}
+            <a
+              href={apiDocsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#e5e0d5] bg-white px-3.5 py-2 text-sm font-medium text-[#44403c] transition-colors hover:border-[#a8a29e] hover:bg-[#faf8f4]"
+            >
+              API Docs
+            </a>
+            <button
+              type="button"
+              onClick={onOpenWebhookDemo}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#0f5c5c] bg-[#ebf5f4] px-3.5 py-2 text-sm font-semibold text-[#0f5c5c] transition-all duration-150 hover:bg-[#d8ecea] active:scale-[0.98]"
+            >
+              Demo Webhook
+            </button>
             <button
               type="button"
               onClick={onRefreshAll}

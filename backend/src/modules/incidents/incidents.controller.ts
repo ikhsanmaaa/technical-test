@@ -10,6 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { ListIncidentsQueryDto } from './dto/request/list-incidents-query.dto';
 import { RetrySyncDto } from './dto/request/retry-sync.dto';
 import { UpdateIncidentCategoryDto } from './dto/request/update-incident-category.dto';
@@ -17,6 +18,7 @@ import { IncidentMetricsResponseDto } from './dto/response/incident-metrics.resp
 import { IncidentResponseDto } from './dto/response/incident.response.dto';
 import { IncidentsService } from './incidents.service';
 
+@ApiTags('Incidents')
 @Controller('incidents')
 export class IncidentsController {
   constructor(private readonly incidentsService: IncidentsService) {}

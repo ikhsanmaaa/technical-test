@@ -45,7 +45,8 @@ Detail lengkap: [architecture/SYSTEM_ARCHITECTURE.md](./architecture/SYSTEM_ARCH
    docker compose up --build
    ```
 3. Akses aplikasi:
-   - **Dashboard React:** `http://localhost:5173`
+   - **Dashboard React:** `http://localhost:5173` (dilengkapi tombol **Demo Webhook** & link **API Docs**)
+   - **Swagger / OpenAPI Docs:** `http://localhost:5173/api/docs` (atau `http://localhost:3000/api/docs`)
    - **Backend API:** `http://localhost:3000/api`
 
 ---
